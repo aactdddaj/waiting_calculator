@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .copy-btn {
+            background: #2196F3;
+            width: auto;
+            padding: 8px 20px;
+            font-size: 14px;
+        }
+        .copy-btn:hover {
+            background: #1976D2;
+        }
+        .copy-btn.copied {
+            background: #4CAF50;
+        }
+        .result-container {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 5px;
+            display: none;
+        }
+        .result-container.show {
+            display: block;
+        }
+        .result-text {
+            font-size: 16px;
+            word-break: break-all;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 3px;
+            user-select: all;
+            cursor: pointer;
+        }
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .error {
+            color: #d32f2f;
+            font-size: 14px;
+            margin-top: -15px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .error.show {
+            display: block;
+        }
+        .copied-message {
+            color: #4CAF50;
+            font-size: 14px;
+            font-weight: bold;
+            display: none;
+        }
+        .copied-message.show {
+            display: inline;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Калькулятор ожидания</h2>
+
+    <label for="number">Введите число n:</label>
+    <input type="number" id="number" step="any" placeholder="Например: 3 или 4.5">
+    <div id="numberError" class="error">Пожалуйста, введите корректное число</div>
+
+    <label for="city">Выберите город:</label>
+    <select id="city">
+        <option value="spb">СПб</option>
+        <option value="msk">МСК</option>
+    </select>
+
+    <button onclick="generateText()">Сгенерировать</button>
+
+    <div id="resultContainer" class="result-container">
+        <div id="resultText" class="result-text" onclick="copyToClipboard()" title="Нажмите, чтобы скопировать"></div>
+        <div class="result-actions">
+            <button class="copy-btn" onclick="copyToClipboard()" id="copyBtn">
+                📋 Копировать
+            </button>
+            <span id="copiedMessage" class="copied-message">✓ Скопировано!</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    function generateText() {
+        // Получаем элементы
+        const numberInput = document.getElementById('number');
+        const citySelect = document.getElementById('city');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultText = document.getElementById('resultText');
+        const numberError = document.getElementById('numberError');
+        const copiedMessage = document.getElementById('copiedMessage');
+        const copyBtn = document.getElementById('copyBtn');
+
+        // Скрываем предыдущие ошибки, результат и сообщение о копировании
+        numberError.classList.remove('show');
+        resultContainer.classList.remove('show');
+        copiedMessage.classList.remove('show');
+        copyBtn.classList.remove('copied');
+        copyBtn.innerHTML = '📋 Копировать';
+
+        // Проверяем ввод числа
+        const n = parseFloat(numberInput.value);
+        if (isNaN(n) || numberInput.value.trim() === '') {
+            numberError.classList.add('show');
+            return;
+        }
+
+        // Определяем множитель
+        const city = citySelect.value;
+        const multiplier = city === 'spb' ? 20 : 25;
+
+        // Вычисляем sum
+        const sum = n * multiplier;
+
+        // Форматируем число n (убираем .0 если целое)
+        const nFormatted = Number.isInteger(n) ? n.toString() : n.toString();
+
+        // Форматируем sum (округляем до целого, если результат целый)
+        const sumFormatted = Number.isInteger(sum) ? sum.toString() : sum.toFixed(1);
+
+        // Формируем итоговый текст
+        const result = `//+${nFormatted} мин пл ож ${sumFormatted} вкл`;
+
+        // Выводим результат
+        resultText.textContent = result;
+        resultContainer.classList.add('show');
+    }
+
+    function copyToClipboard() {
+        const resultText = document.getElementById('resultText');
+        const copiedMessage = document.getElementById('copiedMessage');
+        const copyBtn = document.getElementById('copyBtn');
+
+        // Копируем текст
+        navigator.clipboard.writeText(resultText.textContent).then(() => {
+            // Показываем сообщение об успешном копировании
+            copiedMessage.classList.add('show');
+            copyBtn.classList.add('copied');
+            copyBtn.innerHTML = '✓ Скопировано';
+
+            // Анимация выделения текста
+            resultText.style.backgroundColor = '#c8e6c9';
+            setTimeout(() => {
+                resultText.style.backgroundColor = 'white';
+            }, 300);
+
+            // Скрываем сообщение через 2 секунды
+            setTimeout(() => {
+                copiedMessage.classList.remove('show');
+                copyBtn.classList.remove('copied');
+                copyBtn.innerHTML = '📋 Копировать';
+            }, 2000);
+        }).catch(err => {
+            // Fallback для старых браузеров
+            const textArea = document.createElement('textarea');
+            textArea.value = resultText.textContent;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+
+            // Показываем сообщение
+            copiedMessage.classList.add('show');
+            copyBtn.classList.add('copied');
+            copyBtn.innerHTML = '✓ Скопировано';
+
+            setTimeout(() => {
+                copiedMessage.classList.remove('show');
+                copyBtn.classList.remove('copied');
+                copyBtn.innerHTML = '📋 Копировать';
+            }, 2000);
+        });
+    }
+
+    // Добавляем обработку Enter
+    document.getElementById('number').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            generateText();
+        }
+    });
+</script>
+</body>
+</html>
